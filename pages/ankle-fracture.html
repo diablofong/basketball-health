@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>小腳丫康復日記 🎬</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;background:#0F0F13;min-height:100vh;color:white}
+button{cursor:pointer;border:none;font-family:inherit;background:none;color:inherit}
+#cinema-header{background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);padding:22px 20px 16px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);position:relative}
+#cinema-header .clapboard{font-size:36px;display:block;margin-bottom:6px;animation:bounce 2.5s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#cinema-header h1{font-size:20px;font-weight:900;letter-spacing:0.05em;color:#E2E8F0;margin-bottom:4px}
+#cinema-header .sub{font-size:12px;color:#94A3B8;font-weight:600}
+.ep-badge{display:inline-block;background:rgba(139,92,246,0.3);border:1px solid rgba(139,92,246,0.5);border-radius:20px;padding:3px 12px;font-size:11.5px;font-weight:700;color:#C4B5FD;margin-top:8px}
+#screen-wrap{position:relative;background:#0F0F13;min-height:420px;overflow:hidden}
+#screen-wrap::before,#screen-wrap::after{content:'';position:absolute;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#000,transparent);z-index:10}
+#screen-wrap::after{left:auto;right:0;background:linear-gradient(270deg,#000,transparent)}
+#scene{padding:20px 18px;animation:scene-in 0.5s cubic-bezier(.4,0,.2,1)}
+@keyframes scene-in{from{opacity:0;transform:scale(0.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.scene-header{text-align:center;margin-bottom:18px}
+.scene-ep{font-size:11px;font-weight:700;letter-spacing:0.15em;color:#94A3B8;text-transform:uppercase;margin-bottom:6px}
+.scene-title{font-size:24px;font-weight:900;margin-bottom:4px}
+.scene-sub{font-size:13px;color:#94A3B8;margin-bottom:14px}
+.heal-bar-wrap{background:rgba(255,255,255,0.08);border-radius:8px;height:8px;overflow:hidden;margin-bottom:6px}
+.heal-bar-fill{height:100%;border-radius:8px;width:0%;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.heal-label{display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:16px}
+.scene-cols{display:flex;gap:14px;align-items:flex-start}
+@media(max-width:480px){.scene-cols{flex-direction:column}}
+.scene-foot{flex-shrink:0;width:140px}
+@media(max-width:480px){.scene-foot{width:100%;display:flex;flex-direction:column;align-items:center}}
+.foot-stage-label{font-size:10px;font-weight:800;letter-spacing:0.08em;color:#64748B;text-align:center;margin-bottom:6px;text-transform:uppercase}
+.foot-note{font-size:11px;color:#64748B;text-align:center;margin-top:6px;line-height:1.5}
+.scene-info{flex:1;min-width:0}
+.info-section{margin-bottom:14px}
+.info-section-title{font-size:11px;font-weight:800;letter-spacing:0.1em;color:#64748B;text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.info-item{display:flex;gap:9px;align-items:flex-start;margin-bottom:7px;font-size:13.5px;line-height:1.55;color:#CBD5E1;opacity:0;transform:translateX(-6px);transition:opacity 0.4s,transform 0.4s}
+.info-item.show{opacity:1;transform:translateX(0)}
+.info-item .ie{font-size:17px;flex-shrink:0;margin-top:1px}
+.doctor-note{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px;font-size:13px;color:#94A3B8;line-height:1.75;margin-bottom:14px}
+.doctor-note strong{color:#E2E8F0;display:block;margin-bottom:5px;font-size:12px;letter-spacing:0.05em}
+.sci-timeline{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+.sci-chip{flex-shrink:0;padding:7px 10px;border-radius:10px;text-align:center;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);transition:all 0.3s;min-width:90px}
+.sci-chip.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4)}
+.sci-chip.done{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.3)}
+.sci-chip.pending{opacity:0.35}
+.sci-chip-emoji{font-size:18px;display:block;margin-bottom:3px}
+.sci-chip-label{font-size:10px;font-weight:800;color:#CBD5E1;display:block}
+.sci-chip.pending .sci-chip-label{color:#475569}
+.sci-chip-status{font-size:9.5px;color:#475569;margin-top:2px;display:block}
+.sci-chip.done .sci-chip-status{color:#10B981}
+.sci-chip.active .sci-chip-status{color:#A78BFA}
+.learn-chip{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:10px 13px;margin-bottom:14px}
+.learn-chip-title{font-size:11.5px;font-weight:800;color:#93C5FD;margin-bottom:6px}
+.learn-chip-item{font-size:12.5px;color:#94A3B8;line-height:1.65;margin-bottom:3px}
+#controls{background:linear-gradient(180deg,#0F0F13 0%,#1a1a2e 100%);border-top:1px solid rgba(255,255,255,0.08);padding:14px 16px 18px;position:sticky;bottom:0;z-index:100}
+.chapter-bar{display:flex;align-items:center;gap:0;margin-bottom:12px;position:relative}
+.ch-line{flex:1;height:2px;background:rgba(255,255,255,0.1);cursor:pointer;position:relative}
+.ch-line.done{background:rgba(139,92,246,0.6)}
+.ch-line.active{background:linear-gradient(90deg,rgba(139,92,246,0.6),rgba(139,92,246,0.3))}
+.ch-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all 0.2s;flex-shrink:0;position:relative;z-index:2}
+.ch-dot.done{border-color:rgba(139,92,246,0.6);background:rgba(139,92,246,0.15)}
+.ch-dot.active{border-color:#8B5CF6;background:rgba(139,92,246,0.3);box-shadow:0 0 12px rgba(139,92,246,0.5);animation:dot-pulse 1.5s ease-in-out infinite}
+@keyframes dot-pulse{0%,100%{box-shadow:0 0 8px rgba(139,92,246,0.4)}50%{box-shadow:0 0 18px rgba(139,92,246,0.8)}}
+.ch-label{font-size:8.5px;color:#64748B;text-align:center;position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:600}
+.ch-dot.active .ch-label{color:#A78BFA}
+.play-row{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.ctrl-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,255,255,0.06);transition:all 0.18s}
+.ctrl-btn:hover{background:rgba(255,255,255,0.12);transform:scale(1.08)}
+#play-btn{width:50px;height:50px;font-size:22px;background:rgba(139,92,246,0.8);box-shadow:0 0 16px rgba(139,92,246,0.4)}
+#play-btn:hover{background:rgba(139,92,246,1);box-shadow:0 0 24px rgba(139,92,246,0.6)}
+.play-meta{text-align:center}
+.play-meta .ep-now{font-size:13px;font-weight:700;color:#E2E8F0}
+.play-meta .ep-timer{font-size:11px;color:#64748B;margin-top:2px}
+.timer-wrap{position:relative;width:32px;height:32px;display:inline-block;vertical-align:middle;margin-right:5px}
+.timer-wrap svg{transform:rotate(-90deg)}
+.timer-bg{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:3}
+.timer-fg{fill:none;stroke:#8B5CF6;stroke-width:3;stroke-linecap:round;stroke-dasharray:82;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.curtain{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:999;transition:opacity 0.3s}
+.curtain.active{opacity:0.6;pointer-events:all}
+@keyframes crack-appear{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+@keyframes blood-drip{0%,100%{transform:translateY(0);opacity:0.9}50%{transform:translateY(3px);opacity:1}}
+@keyframes pulse-ring{0%{opacity:0.8;stroke-width:3}100%{opacity:0;stroke-width:14}}
+@keyframes bandage-slide{from{opacity:0;transform:translateX(8px)}to{opacity:0.9;transform:translateX(0)}}
+@keyframes callus-grow{from{r:1;opacity:0}to{opacity:0.9}}
+@keyframes boot-shine{0%,100%{opacity:0.3}50%{opacity:0.55}}
+@keyframes star-twinkle{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes healing-pulse{0%,100%{stroke-opacity:0.22;stroke-width:4}50%{stroke-opacity:0.5;stroke-width:7}}
+@keyframes check-pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="curtain" id="curtain"></div>
+
+<div id="cinema-header">
+  <a href="../index.html" style="position:absolute;left:16px;top:18px;font-size:13px;color:#94A3B8;text-decoration:none;font-weight:700">← 回首頁</a>
+  <span class="clapboard">🎬</span>
+  <h1>小腳丫康復日記</h1>
+  <p class="sub">籃球落地踩到同學 → 腳外翻 · 骨裂＋內部韌帶撕裂傷</p>
+  <span class="ep-badge">6 集完整版 · 骨折康復全紀錄（醫學標準時程）</span>
+</div>
+
+<div id="screen-wrap"><div id="scene"></div></div>
+
+<div id="controls">
+  <div class="chapter-bar" id="chapter-bar"></div>
+  <div class="play-row">
+    <button class="ctrl-btn" onclick="go(cur-1)" title="上一集">⏮</button>
+    <button class="ctrl-btn" id="play-btn" onclick="togglePlay()">▶</button>
+    <button class="ctrl-btn" onclick="go(cur+1)" title="下一集">⏭</button>
+    <div class="play-meta">
+      <div class="ep-now" id="ep-now">受傷當天</div>
+      <div class="ep-timer">
+        <span class="timer-wrap" id="timer-wrap" style="display:none">
+          <svg width="32" height="32" viewBox="0 0 32 32">
+            <circle class="timer-bg" cx="16" cy="16" r="13"/>
+            <circle class="timer-fg" id="timer-fg" cx="16" cy="16" r="13"/>
+          </svg>
+        </span>
+        <span id="ep-timer-label">按 ▶ 自動播放</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGE_DURATION = 8;
+const LAST = 5;
+
+const STAGES = [
+  {
+    id:0, emoji:"💥", label:"受傷當天", day:"第01集", dayShort:"Day 0",
+    color:"#EF4444",
+    title:"哎喲！骨頭裂了！", sub:"骨裂＋韌帶撕裂傷發生",
+    heal:3, bonePhase:"受傷期",
+    boneNote:"骨頭出現裂縫，內部韌帶纖維撕斷，身體立刻啟動緊急修復！",
+    feels:[
+      ["😖","腳外側（小指到腳踝之間）劇烈疼痛"],
+      ["🚫","無法正常踩地，走路很困難"],
+      ["🩸","腳的內部在出血（韌帶撕裂造成），但皮膚沒有傷口"],
+      ["😰","腳踝感覺不穩定，好像要再翻一次"]
+    ],
+    body:[
+      ["🦴","第5蹠骨承受過大的外翻力量，骨頭出現裂縫（骨裂）"],
+      ["🔗","連接骨頭的韌帶纖維被撕斷（內部傷，皮膚完好）"],
+      ["🚨","身體感應到受傷，立刻啟動修復機制"],
+      ["🩸","受傷部位的微血管破裂，形成內部出血（血腫）"]
+    ],
+    todo:[
+      ["🏥","去醫院！醫生照X光確認骨裂位置"],
+      ["🧊","冰敷減少不適（每次15-20分鐘，勿直接碰皮膚）"],
+      ["⬆️","把腳墊高，讓腳高過心臟位置"],
+      ["👟","穿上醫生指定的護具（高筒鞋/護靴）固定腳踝"],
+      ["🦯","使用拐杖，避免腳踩地承受重量"]
+    ],
+    note:"骨裂是「不完全骨折」，骨頭有裂縫但沒有完全斷開。如果骨折沒有移位、相對穩定，醫生可能用護靴或高筒鞋固定，不一定需要打石膏。內部韌帶撕裂傷雖然看不到傷口，但同樣需要時間修復。受傷後要盡快就醫，由醫生判斷骨折的類型和治療方式。",
+    learn:{title:"🔬 什麼是骨裂？", items:[
+      "骨裂（不完全骨折）= 骨頭有裂縫，但沒有完全斷成兩截",
+      "就像一根木棍出現裂縫，但還沒折斷",
+      "醫生會依骨折是否移位、穩不穩定，決定用石膏、護靴還是手術"
+    ]},
+    sciStage:0
+  },
+  {
+    id:1, emoji:"🏥", label:"第1週", day:"第02集", dayShort:"Day 1-7",
+    color:"#F97316",
+    title:"身體的修復大軍出動！", sub:"發炎期（血腫形成）",
+    heal:15, bonePhase:"發炎期",
+    boneNote:"白血球大軍清理現場，血凝塊（血腫）把骨裂縫先暫時填住！",
+    feels:[
+      ["🟣","腳外側出現瘀青（內部出血滲到皮膚下方變色）"],
+      ["😣","前2-3天最痛，之後痛感會慢慢減輕"],
+      ["🚫","仍然無法正常踩地走路"],
+      ["🔗","受傷區域感覺緊繃，碰到會痛"]
+    ],
+    body:[
+      ["🩸","骨折處先形成「血腫」，裡面充滿修復需要的細胞和生長因子"],
+      ["⚔️","白血球和巨噬細胞湧入，清理受傷和壞死的組織"],
+      ["🫀","新的血管開始往受傷處生長，運送養分"],
+      ["🔗","韌帶撕裂處也開始分泌修復蛋白質"]
+    ],
+    todo:[
+      ["🧊","繼續冰敷（受傷後前48小時效果最好）"],
+      ["⬆️","休息時持續把腳墊高，幫助消腫"],
+      ["👟","全天穿護具固定，活動時使用拐杖"],
+      ["💊","依醫師指示服用止痛消炎藥"],
+      ["🚿","洗澡時注意保護護具與傷處"]
+    ],
+    note:"發炎期大約持續1-2週。瘀青是正常現象，代表受傷後的內部出血滲到皮膚下方。這週通常是最不舒服的時期，要有耐心。發炎反應雖然會痛，卻是身體修復必經的第一步——它把修復細胞召集到受傷的地方。",
+    learn:{title:"🔬 發炎一定是壞事嗎？", items:[
+      "不是！發炎是身體修復的第一步，把修復細胞召集到受傷處",
+      "腫和瘀青代表血液帶著養分和修復細胞趕來幫忙",
+      "瘀青顏色會從紫→藍→綠→黃，代表血液被身體慢慢吸收"
+    ]},
+    sciStage:0
+  },
+  {
+    id:2, emoji:"🩹", label:"第2-3週", day:"第03集", dayShort:"Day 8-21",
+    color:"#EAB308",
+    title:"骨頭悄悄開始架橋！", sub:"軟骨痂形成期",
+    heal:35, bonePhase:"軟骨痂期",
+    boneNote:"軟骨痂就像「果凍橋」，把骨裂縫兩邊暫時黏起來！",
+    feels:[
+      ["🟡","瘀青顏色從紫色慢慢變成黃綠色（血液被吸收中）"],
+      ["😊","痛感大幅減少，靜止不動時幾乎不痛了"],
+      ["🦶","依醫師指示，穿著護具可能可以輕輕踩地"],
+      ["🔗","受傷部位有時會感覺緊緊的（韌帶在重建中）"]
+    ],
+    body:[
+      ["🍮","骨裂縫處形成「軟骨痂」，成份像軟骨、有彈性"],
+      ["🦴","骨細胞和軟骨細胞從裂縫兩側往中間生長，開始「搭橋」"],
+      ["🔗","韌帶撕裂處長出新的膠原蛋白纖維，慢慢重新連接"],
+      ["⚠️","這時候軟骨痂還很軟，容易彎曲變形，所以要好好固定"]
+    ],
+    todo:[
+      ["👟","繼續穿護具，不可自行換成一般鞋子"],
+      ["🦶","依醫師指示，可能可讓腳輕輕碰地，但不要全力踩"],
+      ["🦯","外出移動時仍需使用拐杖"],
+      ["🏥","依醫師安排回診，追蹤骨裂癒合狀況"],
+      ["🧘","可輕輕活動腳趾，避免關節僵硬"]
+    ],
+    note:"軟骨痂大約在受傷後第12天開始出現，在第2-4週逐漸形成。此時X光上可能還看不清楚軟骨痂（因為軟骨不吸收X光），但骨頭的修復已在進行中。軟骨痂還很軟、容易變形，所以這階段繼續固定非常重要。韌帶的修復比骨頭慢，因為韌帶的血液供應較少。",
+    learn:{title:"🔬 什麼是軟骨痂？", items:[
+      "軟骨痂是骨頭修復的「臨時橋樑」，成份類似軟骨、有彈性",
+      "身體先用軟骨痂把骨裂縫暫時填起來，之後再慢慢鈣化變硬",
+      "X光這時候可能還照不太到它，因為軟骨不吸收X光！"
+    ]},
+    sciStage:1
+  },
+  {
+    id:3, emoji:"🦴", label:"第4-6週", day:"第04集", dayShort:"Day 22-42",
+    color:"#3B82F6",
+    title:"果凍橋變成水泥橋！", sub:"硬骨痂形成期",
+    heal:60, bonePhase:"硬骨痂期",
+    boneNote:"軟骨痂慢慢鈣化變硬，變成「硬骨痂」，越來越堅固！",
+    feels:[
+      ["😄","日常靜止時不太痛了"],
+      ["🦶","依醫師指示，穿著護具可以更穩定地踩地走路"],
+      ["💪","腳的力量慢慢回來，但還不能跑或跳"],
+      ["🔗","偶爾走路時受傷側還有輕微緊繃感"]
+    ],
+    body:[
+      ["⚡","軟骨痂開始「鈣化」——鈣質沉積讓它從軟變硬"],
+      ["🧱","硬骨痂（編織骨）形成，把骨裂縫更牢固地連接起來"],
+      ["🔗","韌帶的新纖維開始有序排列，強度逐漸增加"],
+      ["💪","受傷部位的肌肉因久未使用而無力，需要慢慢復健"]
+    ],
+    todo:[
+      ["👟","依醫師指示繼續使用護具，並開始漸進式踩地"],
+      ["🏥","回診照X光，醫生確認骨痂形成狀況"],
+      ["🧘","可做輕柔的腳踝活動（在不痛的範圍內）"],
+      ["⚠️","仍嚴禁跑步、跳躍、籃球等高衝擊運動"],
+      ["💪","依醫師指示，可開始簡單的腳踝強化練習"]
+    ],
+    note:"硬骨痂大約從第3週起開始形成，需要數週甚至數月。這時X光可以看到骨痂正在形成，代表骨裂修復進展良好。但要注意：硬骨痂雖然比軟骨痂硬，仍然比正常骨頭弱；而且韌帶的修復進度通常落後骨頭。即使不太痛，也不能提早做激烈運動。",
+    learn:{title:"🔬 什麼是鈣化？", items:[
+      "鈣化 = 鈣質沉積到軟骨痂裡，讓它從「果凍橋」變成「水泥橋」",
+      "這時候X光就可以看到白白的骨痂出現了",
+      "但硬骨痂還是比正常骨頭弱，要繼續保護！"
+    ]},
+    sciStage:2
+  },
+  {
+    id:4, emoji:"🚶", label:"第6-8週", day:"第05集", dayShort:"Day 43-56",
+    color:"#22C55E",
+    title:"骨裂臨床癒合了！", sub:"臨床癒合（可正常走路）",
+    heal:85, bonePhase:"臨床癒合",
+    boneNote:"硬骨痂夠堅固了，按壓和走路都不痛，醫學上稱為「臨床癒合」！",
+    feels:[
+      ["😊","走路基本上不痛了"],
+      ["✅","瘀青完全消退，皮膚顏色恢復正常"],
+      ["👟","依醫師評估，可以開始換回一般鞋子走路"],
+      ["🌿","受傷部位偶爾還有輕微緊繃感（韌帶持續成熟中）"]
+    ],
+    body:[
+      ["🦴","骨裂縫已被硬骨痂牢固連接，按壓和移動都不再疼痛"],
+      ["✅","這就是醫學上的「臨床癒合」——骨頭能承受日常活動了"],
+      ["🔗","韌帶撕裂傷達到功能性癒合，但完全成熟還需數個月"],
+      ["💪","透過復健，腳踝的力量和活動度慢慢恢復"]
+    ],
+    todo:[
+      ["🏥","回診，醫生照X光確認骨裂臨床癒合"],
+      ["👟","依醫師指示，逐步換回一般鞋子、減少拐杖"],
+      ["🏃","在醫師許可下，逐漸恢復走路、爬樓梯等日常活動"],
+      ["💪","加強腳踝復健運動，強化韌帶和周邊肌肉"],
+      ["⚠️","還不能打籃球！高衝擊運動要等醫師評估"]
+    ],
+    note:"第5蹠骨骨折用護具固定，一般在6-8週達到「臨床癒合」——骨頭已能承受日常走路，但還沒完全恢復到原本強度。「臨床癒合」不等於「完全康復」，骨頭內部還在繼續重塑變強。所以這階段可以正常走路，但還不能回去打籃球。",
+    learn:{title:"🔬 「臨床癒合」是什麼意思？", items:[
+      "臨床癒合 = 骨折處按壓不痛、可以承受日常活動（如走路）",
+      "這時硬骨痂雖然夠用，但還比正常骨頭弱一點",
+      "所以可以走路，但激烈運動還要再等，避免再次骨折"
+    ]},
+    sciStage:2
+  },
+  {
+    id:5, emoji:"🎉", label:"3-6個月", day:"第06集", dayShort:"3-6個月後",
+    color:"#16A34A",
+    title:"完全康復，回到球場！", sub:"骨骼重塑期",
+    heal:100, bonePhase:"骨骼重塑",
+    boneNote:"骨頭把骨痂重塑成整齊的正常結構，強度回到原本，可以打球啦！",
+    feels:[
+      ["🎊","腳完全不痛，活動自如"],
+      ["🏀","經醫師評估後，可以逐步回到籃球場"],
+      ["💪","腳踝力量和穩定度恢復，跑跳沒問題"],
+      ["🌿","受傷的記憶慢慢淡去，但要記得保護的習慣"]
+    ],
+    body:[
+      ["🔄","身體把多餘的骨痂慢慢移除，重塑成整齊的正常骨骼結構"],
+      ["🦴","成骨細胞和蝕骨細胞合作，讓骨頭強度回到接近受傷前"],
+      ["🔗","韌帶完全成熟（約需6-12個月），恢復原本的強韌"],
+      ["💪","透過完整復健，肌肉力量和平衡感都恢復"]
+    ],
+    todo:[
+      ["🏥","回診確認完全康復，取得運動許可"],
+      ["🏃","循序漸進回到運動：先慢跑，再逐步增加強度"],
+      ["💪","持續做腳踝強化和平衡訓練，預防再次受傷"],
+      ["🏀","運動前確實熱身，運動時可考慮護踝保護"],
+      ["⭐","養成保護腳踝的好習慣，降低再受傷風險"]
+    ],
+    note:"骨折的「完全重塑」需要數個月到數年；運動回歸（特別是籃球這類高衝擊運動）一般在受傷後約3-4個月，且要由醫師評估後才開始。韌帶完全成熟更需6-12個月。即使骨頭好了，也要循序漸進、做好熱身和保護，才不會在同樣的地方再次受傷。",
+    learn:{title:"🔬 骨頭好了，還要注意什麼？", items:[
+      "骨骼完全重塑回原本強度需要數個月，不是表面好了就結束",
+      "韌帶完全修復更慢，約需6-12個月",
+      "回到籃球等激烈運動要醫師許可，並做好熱身和護踝",
+      "每個人恢復速度不同，一定要聽從自己醫師的指示"
+    ]},
+    sciStage:3
+  }
+];
+
+const SCI=[
+  {emoji:"🚨",label:"發炎期",desc:"白血球清理、血腫填縫",days:"約1-2週"},
+  {emoji:"🍮",label:"軟骨痂期",desc:"果凍橋暫時黏合骨裂",days:"約2-4週"},
+  {emoji:"🧱",label:"硬骨痂期",desc:"鈣化變硬、臨床癒合",days:"約3-8週"},
+  {emoji:"💪",label:"骨骼重塑",desc:"恢復正常骨骼結構",days:"數月-數年"}
+];
+
+function footSVG(id){
+  const skin="#F5CBA7",sd="#C68B5A",nail="#E8D5B0";
+  const ic=["#EF4444","#F97316","#EAB308","#3B82F6","#22C55E","#16A34A"][id];
+  const iw=[11,9,7,6,4,3][id];
+  const ia=[0.85,0.70,0.55,0.40,0.25,0.18][id];
+
+  const toes=[
+    {cx:50,cy:30,rx:18,ry:23,ncx:50,ncy:20,nrx:12,nry:7},
+    {cx:74,cy:22,rx:13,ry:19,ncx:74,ncy:14,nrx:9,nry:5.5},
+    {cx:93,cy:20,rx:12,ry:18,ncx:93,ncy:12,nrx:8,nry:5},
+    {cx:111,cy:22,rx:11,ry:17,ncx:111,ncy:14,nrx:7,nry:4.5},
+    {cx:128,cy:30,rx:10,ry:15,ncx:128,ncy:23,nrx:6.5,nry:4}
+  ];
+  const fp="M 90,208 C 62,208 38,198 34,176 C 28,152 27,126 30,100 C 33,76 45,56 60,46 L 120,46 C 135,56 147,76 150,100 C 153,126 152,152 146,176 C 142,198 118,208 90,208 Z";
+  const toeSVG=toes.map(t=>`
+    <ellipse cx="${t.cx}" cy="${t.cy}" rx="${t.rx}" ry="${t.ry}" fill="${skin}" stroke="${sd}" stroke-width="2.2"/>
+    <ellipse cx="${t.ncx}" cy="${t.ncy}" rx="${t.nrx}" ry="${t.nry}" fill="${nail}" stroke="${sd}" stroke-width="1"/>`).join('');
+
+  const injPath=`<path d="M 132,40 C 152,54 158,78 160,104 C 162,130 158,156 150,176" fill="none" stroke="${ic}" stroke-width="${iw}" stroke-linecap="round" stroke-opacity="${ia}" style="animation:healing-pulse 2s ease-in-out infinite"/>`;
+
+  const isShoe = (id===3);
+  let ov='';
+  if(id===0){
+    ov=`
+    <path d="M 151,66 L 167,76" stroke="#991B1B" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="18" style="animation:crack-appear 0.6s ease forwards"/>
+    <path d="M 153,90 L 168,100" stroke="#991B1B" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="18" style="animation:crack-appear 0.6s 0.15s ease forwards"/>
+    <path d="M 154,114 L 168,122" stroke="#991B1B" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="18" style="animation:crack-appear 0.6s 0.3s ease forwards"/>
+    <circle cx="159" cy="82" r="4.5" fill="#DC2626" style="animation:blood-drip 1.2s ease-in-out infinite"/>
+    <circle cx="161" cy="106" r="3.5" fill="#DC2626" style="animation:blood-drip 1.2s 0.4s ease-in-out infinite"/>
+    <circle cx="159" cy="82" r="11" fill="none" stroke="#DC2626" stroke-width="2" opacity="0" style="animation:pulse-ring 1.5s ease-out infinite"/>
+    <circle cx="161" cy="106" r="9" fill="none" stroke="#DC2626" stroke-width="2" opacity="0" style="animation:pulse-ring 1.5s 0.5s ease-out infinite"/>`;
+  } else if(id===1){
+    ov=`
+    <ellipse cx="148" cy="100" rx="14" ry="30" fill="#7C3AED" style="animation:boot-shine 2.5s ease-in-out infinite;opacity:0.20"/>
+    <rect x="142" y="64" width="30" height="11" rx="5" fill="#F5E6D3" stroke="#C4A882" stroke-width="1.5" style="animation:bandage-slide 0.5s ease forwards"/>
+    <rect x="142" y="87" width="30" height="11" rx="5" fill="#F5E6D3" stroke="#C4A882" stroke-width="1.5" style="animation:bandage-slide 0.5s 0.1s ease forwards;opacity:0"/>
+    <rect x="142" y="110" width="30" height="11" rx="5" fill="#F5E6D3" stroke="#C4A882" stroke-width="1.5" style="animation:bandage-slide 0.5s 0.2s ease forwards;opacity:0"/>
+    <rect x="142" y="133" width="30" height="11" rx="5" fill="#F5E6D3" stroke="#C4A882" stroke-width="1.5" style="animation:bandage-slide 0.5s 0.3s ease forwards;opacity:0"/>`;
+  } else if(id===2){
+    ov=`
+    <circle cx="155" cy="80" r="6" fill="#FDE68A" stroke="#CA8A04" stroke-width="1.5" style="animation:callus-grow 0.8s ease forwards"/>
+    <circle cx="157" cy="108" r="5" fill="#FDE68A" stroke="#CA8A04" stroke-width="1.5" style="animation:callus-grow 0.8s 0.2s ease forwards;opacity:0"/>
+    <circle cx="155" cy="134" r="4" fill="#FDE68A" stroke="#CA8A04" stroke-width="1.5" style="animation:callus-grow 0.8s 0.4s ease forwards;opacity:0"/>
+    <path d="M 156,66 C 160,78 162,96 162,112 C 162,128 160,144 154,158" fill="none" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" style="animation:healing-pulse 2.2s ease-in-out infinite;opacity:0.4"/>`;
+  } else if(id===3){
+    const shoePath="M 90,214 C 60,214 34,202 28,180 C 20,156 18,128 22,102 C 26,76 38,56 54,46 L 126,46 C 142,56 154,76 158,102 C 162,128 160,156 152,180 C 146,202 120,214 90,214 Z";
+    ov=`
+    <path d="${shoePath}" fill="#1C1C2E" stroke="#334155" stroke-width="2.5" opacity="0.95"/>
+    <ellipse cx="90" cy="48" rx="36" ry="11" fill="#252538" stroke="#475569" stroke-width="1.5"/>
+    <rect x="77" y="52" width="26" height="52" rx="4" fill="#1E2035" stroke="#3B4163" stroke-width="1"/>
+    <line x1="78" y1="63" x2="102" y2="63" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="78" y1="75" x2="102" y2="75" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="78" y1="87" x2="102" y2="87" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="78" y1="99" x2="102" y2="99" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="80" y1="63" x2="100" y2="75" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <line x1="100" y1="63" x2="80" y2="75" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <line x1="80" y1="75" x2="100" y2="87" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <line x1="100" y1="75" x2="80" y2="87" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <line x1="80" y1="87" x2="100" y2="99" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <line x1="100" y1="87" x2="80" y2="99" stroke="#64748B" stroke-width="0.8" opacity="0.5"/>
+    <path d="M 22,158 C 38,144 62,138 90,138 C 118,138 142,144 158,158" fill="none" stroke="#3B4163" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 26,168 C 42,157 64,152 90,152 C 116,152 138,157 154,168" fill="none" stroke="#4B5580" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 20,148 C 40,132 65,126 90,128" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round" opacity="0.6" style="animation:boot-shine 2s ease-in-out infinite"/>
+    <text x="90" y="122" font-size="10" text-anchor="middle" fill="#94A3B8" font-weight="800">護具固定中</text>
+    <text x="90" y="135" font-size="9" text-anchor="middle" fill="#475569">保護癒合中的骨頭</text>`;
+  } else if(id===4){
+    // 臨床癒合：實心癒合的骨橋＋打勾
+    ov=`
+    <path d="M 132,40 C 152,54 158,78 160,104 C 162,130 158,156 150,176" fill="none" stroke="#16A34A" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="156" cy="82" r="5.5" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5" opacity="0.85"/>
+    <circle cx="158" cy="108" r="5" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5" opacity="0.85"/>
+    <circle cx="156" cy="134" r="4.5" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5" opacity="0.85"/>
+    <g style="animation:check-pop 0.5s ease forwards;transform-origin:155px 100px">
+      <circle cx="155" cy="100" r="15" fill="#16A34A" opacity="0.9"/>
+      <path d="M 148,100 L 153,106 L 163,94" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`;
+  } else {
+    // 骨骼重塑：完全康復、星星、籃球
+    ov=`
+    <path d="M 132,40 C 152,54 158,78 160,104 C 162,130 158,156 150,176" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" style="animation:healing-pulse 2.5s ease-in-out infinite;opacity:0.3"/>
+    <text x="164" y="62" font-size="13" style="animation:star-twinkle 1.5s ease-in-out infinite">✨</text>
+    <text x="167" y="104" font-size="13" style="animation:star-twinkle 1.5s 0.5s ease-in-out infinite">⭐</text>
+    <text x="163" y="150" font-size="13" style="animation:star-twinkle 1.5s 1s ease-in-out infinite">✨</text>
+    <text x="90" y="118" font-size="22" text-anchor="middle" style="animation:star-twinkle 2s ease-in-out infinite">🏀</text>
+    <circle cx="62" cy="150" r="5.5" fill="${sd}" opacity="0.25"/>
+    <circle cx="118" cy="150" r="5.5" fill="${sd}" opacity="0.25"/>
+    <path d="M 70,166 Q 90,180 110,166" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>`;
+  }
+
+  return `<svg viewBox="0 0 180 232" style="width:100%;max-width:130px;display:block" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="${fp}" fill="${skin}" stroke="${sd}" stroke-width="2.5"/>
+    ${!isShoe?toeSVG:''}
+    ${!isShoe?injPath:''}
+    ${ov}
+    <text x="90" y="228" font-size="9" text-anchor="middle" fill="#64748B" font-weight="600">右腳背側（俯視圖）</text>
+  </svg>`;
+}
+
+let cur = 0;
+let playing = false;
+let countdown = STAGE_DURATION;
+let timer = null;
+
+function render(){
+  const s = STAGES[cur];
+
+  let chapHTML='';
+  STAGES.forEach((st,i)=>{
+    const done=i<cur, active=i===cur;
+    if(i>0) chapHTML+=`<div class="ch-line${done?' done':active?' active':''}"></div>`;
+    chapHTML+=`<div class="ch-dot${done?' done':active?' active':''}" onclick="go(${i})" title="${st.label}">${st.emoji}<span class="ch-label">${st.label}</span></div>`;
+  });
+  document.getElementById('chapter-bar').innerHTML=chapHTML;
+  document.getElementById('ep-now').textContent=s.label+'　'+s.dayShort;
+
+  const sciHTML=SCI.map((sc,i)=>{
+    const active=i===s.sciStage, done=i<s.sciStage, pend=i>s.sciStage;
+    return `<div class="sci-chip${done?' done':pend?' pending':active?' active':''}">
+      <span class="sci-chip-emoji">${sc.emoji}</span>
+      <span class="sci-chip-label">${sc.label}</span>
+      <span class="sci-chip-status">${done?'✅ 完成':active?'⏳ 進行中':sc.days}</span>
+    </div>`;}).join('');
+
+  const feelHTML=s.feels.map((f,i)=>`<div class="info-item" id="feel-${i}"><span class="ie">${f[0]}</span><span>${f[1]}</span></div>`).join('');
+  const bodyHTML=s.body.map((b,i)=>`<div class="info-item" id="body-${i}"><span class="ie">${b[0]}</span><span>${b[1]}</span></div>`).join('');
+  const todoHTML=s.todo.map((t,i)=>`<div class="info-item" id="todo-${i}"><span class="ie">${t[0]}</span><span>${t[1]}</span></div>`).join('');
+
+  document.getElementById('scene').innerHTML=`
+    <div class="scene-header">
+      <div class="scene-ep" style="color:${s.color}">${s.day} · ${s.sub}</div>
+      <div class="scene-title">${s.emoji} ${s.title}</div>
+      <div class="scene-sub">${s.dayShort}</div>
+      <div class="heal-bar-wrap"><div class="heal-bar-fill" id="pbar" style="background:${s.color}"></div></div>
+      <div class="heal-label"><span>🦴 骨裂修復進度</span><span style="color:${s.color}">${s.bonePhase} · ${s.heal}%</span></div>
+      <div class="sci-timeline">${sciHTML}</div>
+    </div>
+    <div class="scene-cols">
+      <div class="scene-foot">
+        <div class="foot-stage-label">受傷部位</div>
+        ${footSVG(cur)}
+        <div class="foot-note">外側第5蹠骨<br><span style="color:${s.color};font-weight:700">骨裂＋韌帶撕裂</span></div>
+      </div>
+      <div class="scene-info">
+        <div class="info-section"><div class="info-section-title" style="border-color:${s.color}33">😣 這時候的感覺</div>${feelHTML}</div>
+        <div class="info-section"><div class="info-section-title" style="border-color:${s.color}33">🔬 身體裡面</div>${bodyHTML}</div>
+        <div class="info-section"><div class="info-section-title" style="border-color:${s.color}33">📋 照護要點</div>${todoHTML}</div>
+      </div>
+    </div>
+    <div class="doctor-note"><strong style="color:${s.color}">👨‍⚕️ 醫生說...</strong>${s.note}</div>
+    <div class="learn-chip"><div class="learn-chip-title">${s.learn.title}</div>${s.learn.items.map(t=>`<div class="learn-chip-item">📌 ${t}</div>`).join('')}</div>
+    <div style="text-align:center;font-size:11px;color:#334155;padding:10px 0 4px;line-height:1.8">
+      📋 本頁面依據骨科臨床醫療知識製作，供兒童教育參考用途。<br>
+      💡 本片採醫學標準時程（第5蹠骨骨折一般6–8週臨床癒合）。每個人恢復速度不同，<br>
+      青少年、傷勢較輕者可能較快；實際請以主治醫師對個案的評估為準。<br>
+      📊 進度條百分比為視覺化輔助，幫助理解修復進展，並非真實醫學測量值。
+    </div>`;
+
+  setTimeout(()=>{const bar=document.getElementById('pbar');if(bar)bar.style.width=s.heal+'%';},80);
+  document.querySelectorAll('.info-item').forEach((el,i)=>{setTimeout(()=>{if(el)el.classList.add('show');},150+i*110);});
+  updateTimerUI();
+}
+
+function updateTimerUI(){
+  const btn=document.getElementById('play-btn');
+  const wrap=document.getElementById('timer-wrap');
+  const label=document.getElementById('ep-timer-label');
+  const fg=document.getElementById('timer-fg');
+  if(playing){
+    btn.textContent='⏸';
+    wrap.style.display='inline-block';
+    label.textContent=`${countdown}秒後下一集`;
+    if(fg)fg.style.strokeDashoffset=82*(1-countdown/STAGE_DURATION);
+  } else {
+    btn.textContent='▶';
+    wrap.style.display='none';
+    label.textContent=cur===LAST?'🎉 播放完畢！':'按 ▶ 自動播放';
+  }
+}
+
+function togglePlay(){
+  playing=!playing;
+  if(playing)startCountdown();
+  else{clearInterval(timer);updateTimerUI();}
+}
+
+function startCountdown(){
+  clearInterval(timer);
+  countdown=STAGE_DURATION;
+  updateTimerUI();
+  timer=setInterval(()=>{
+    countdown--;
+    if(countdown<=0){
+      if(cur<LAST){go(cur+1,true);}
+      else{playing=false;clearInterval(timer);updateTimerUI();}
+    } else {updateTimerUI();}
+  },1000);
+}
+
+function go(n,keepPlaying=false){
+  if(n<0||n>LAST)return;
+  const curtain=document.getElementById('curtain');
+  curtain.classList.add('active');
+  setTimeout(()=>{
+    cur=n;
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+    curtain.classList.remove('active');
+    if(playing||keepPlaying){playing=true;startCountdown();}
+  },300);
+}
+
+render();
+</script>
+</body>
+</html>

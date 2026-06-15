@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>籃球員健康教室 🏀</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;background:#0F0F13;min-height:100vh;color:#E2E8F0}
+a{text-decoration:none;color:inherit}
+
+/* Hero */
+#hero{background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0F0F13 100%);padding:48px 22px 40px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);position:relative;overflow:hidden}
+#hero::after{content:'🏀';position:absolute;font-size:200px;opacity:0.04;right:-30px;bottom:-50px;transform:rotate(-15deg)}
+.hero-emoji{font-size:56px;display:block;margin-bottom:12px;animation:dribble 2.5s ease-in-out infinite}
+@keyframes dribble{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#hero h1{font-size:30px;font-weight:900;letter-spacing:-0.01em;margin-bottom:8px;color:#F8FAFC}
+#hero .tagline{font-size:15px;color:#94A3B8;font-weight:600;max-width:480px;margin:0 auto 6px;line-height:1.6}
+#hero .sub{font-size:13px;color:#64748B;max-width:460px;margin:0 auto}
+.hero-badge{display:inline-block;background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.4);border-radius:20px;padding:5px 16px;font-size:12.5px;font-weight:700;color:#FDBA74;margin-top:16px}
+
+/* Container */
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+
+/* Section heading */
+.section-head{display:flex;align-items:center;gap:10px;margin:30px 4px 16px}
+.section-head .bar{width:4px;height:20px;border-radius:4px;background:#8B5CF6}
+.section-head h2{font-size:17px;font-weight:800;color:#CBD5E1}
+.section-head .count{font-size:12px;color:#475569;font-weight:600;margin-left:auto}
+
+/* Topic grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+.card{background:linear-gradient(145deg,#1a1a2e,#181826);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:20px 18px;transition:all 0.25s;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:160px}
+.card.live{cursor:pointer}
+.card.live:hover{transform:translateY(-4px);border-color:rgba(139,92,246,0.5);box-shadow:0 12px 30px rgba(139,92,246,0.18)}
+.card.soon{opacity:0.62}
+.card-glow{position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;filter:blur(40px);opacity:0.22}
+.card-emoji{font-size:34px;margin-bottom:12px;position:relative;z-index:1}
+.card h3{font-size:17px;font-weight:800;margin-bottom:6px;color:#F1F5F9;position:relative;z-index:1}
+.card p{font-size:12.5px;color:#94A3B8;line-height:1.6;position:relative;z-index:1;flex:1}
+.card-foot{display:flex;align-items:center;gap:6px;margin-top:14px;position:relative;z-index:1}
+.tag-live{font-size:10.5px;font-weight:800;color:#4ADE80;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:3px 10px}
+.tag-soon{font-size:10.5px;font-weight:800;color:#94A3B8;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:3px 10px}
+.card-arrow{margin-left:auto;font-size:16px;color:#8B5CF6;transition:transform 0.2s}
+.card.live:hover .card-arrow{transform:translateX(4px)}
+
+/* RICE quick box */
+.rice-box{background:linear-gradient(145deg,#1e2235,#1a1a2e);border:1px solid rgba(59,130,246,0.25);border-radius:18px;padding:22px 20px;margin-top:8px}
+.rice-title{font-size:15px;font-weight:800;color:#93C5FD;margin-bottom:4px}
+.rice-sub{font-size:12px;color:#64748B;margin-bottom:16px}
+.rice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.rice-grid{grid-template-columns:1fr}}
+.rice-item{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,0.03);border-radius:12px;padding:12px 13px}
+.rice-letter{font-size:22px;font-weight:900;color:#60A5FA;flex-shrink:0;line-height:1.1;width:24px;text-align:center}
+.rice-item .rt{font-size:13px;font-weight:800;color:#E2E8F0;margin-bottom:2px}
+.rice-item .rd{font-size:11.5px;color:#94A3B8;line-height:1.5}
+
+/* Warning / disclaimer */
+.notice{background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.22);border-radius:14px;padding:14px 16px;margin-top:26px;font-size:12.5px;color:#CA8A04;line-height:1.7}
+.notice strong{color:#FDE047}
+
+footer{text-align:center;padding:30px 18px 40px;font-size:11.5px;color:#475569;line-height:1.8;border-top:1px solid rgba(255,255,255,0.06);margin-top:20px}
+footer .heart{color:#F87171}
+</style>
+</head>
+<body>
+
+<div id="hero">
+  <span class="hero-emoji">🏀</span>
+  <h1>籃球員健康教室</h1>
+  <p class="tagline">給基層籃球員的運動傷害衛教站</p>
+  <p class="sub">認識常見的籃球運動傷害、學會正確處理與復原，安全地享受籃球！</p>
+  <span class="hero-badge">⚕️ 依骨科與運動醫學資料整理</span>
+</div>
+
+<div class="wrap">
+
+  <!-- 已上線主題 -->
+  <div class="section-head">
+    <span class="bar"></span>
+    <h2>傷害衛教主題</h2>
+    <span class="count" id="topic-count"></span>
+  </div>
+
+  <div class="grid" id="topic-grid"></div>
+
+  <!-- RICE 急救 -->
+  <div class="section-head">
+    <span class="bar" style="background:#3B82F6"></span>
+    <h2>受傷當下怎麼辦？RICE 原則</h2>
+  </div>
+  <div class="rice-box">
+    <div class="rice-title">🧊 RICE：運動傷害急救四步驟</div>
+    <div class="rice-sub">扭傷、挫傷、拉傷的第一時間處理（嚴重或疑似骨折請盡快就醫）</div>
+    <div class="rice-grid">
+      <div class="rice-item">
+        <span class="rice-letter">R</span>
+        <div><div class="rt">Rest 休息</div><div class="rd">立刻停止運動，不要勉強繼續，避免傷害加重</div></div>
+      </div>
+      <div class="rice-item">
+        <span class="rice-letter">I</span>
+        <div><div class="rt">Ice 冰敷</div><div class="rd">每次15-20分鐘，用毛巾包冰袋，勿直接接觸皮膚</div></div>
+      </div>
+      <div class="rice-item">
+        <span class="rice-letter">C</span>
+        <div><div class="rt">Compression 壓迫</div><div class="rd">用彈性繃帶適度包紮，幫助減少腫脹（勿過緊）</div></div>
+      </div>
+      <div class="rice-item">
+        <span class="rice-letter">E</span>
+        <div><div class="rt">Elevation 抬高</div><div class="rd">把受傷部位墊高於心臟，幫助消腫</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>⚠️ 重要提醒：</strong>本站內容依據骨科與運動醫學的一般衛教資料整理，是「教育參考」，<strong>不能取代專業醫療診斷</strong>。受傷後請務必就醫，並遵循主治醫師的個別指示。每個人的傷勢和恢復速度都不一樣！
+  </div>
+
+</div>
+
+<footer>
+  🏀 籃球員健康教室 · 給基層籃球員的衛教站<br>
+  本站為非營利教育用途 · 內容僅供參考，請以專業醫療意見為準<br>
+  <span style="color:#334155">Made with <span class="heart">♥</span> for grassroots basketball</span>
+</footer>
+
+<script>
+// ── 主題清單（要新增主題時，在這裡加一筆就好）──
+const TOPICS = [
+  {
+    emoji:"🦶",
+    title:"腳踝骨裂＋韌帶撕裂",
+    desc:"籃球落地踩到人、腳外翻造成的第5蹠骨骨裂與韌帶撕裂，6集看完整復原過程。",
+    color:"#F97316",
+    status:"live",
+    url:"pages/ankle-fracture.html"
+  },
+  {
+    emoji:"🦵",
+    title:"前十字韌帶 (ACL)",
+    desc:"籃球最怕的膝蓋傷害之一，認識ACL撕裂的成因、症狀與復健之路。",
+    color:"#EF4444",
+    status:"soon"
+  },
+  {
+    emoji:"🤚",
+    title:"手指吃蘿蔔（杵傷）",
+    desc:"接球時手指被球戳到的常見傷害，學會分辨單純挫傷還是骨折。",
+    color:"#EAB308",
+    status:"soon"
+  },
+  {
+    emoji:"🦿",
+    title:"腳踝扭傷",
+    desc:"最常見的籃球傷害！認識內翻扭傷、分級與正確的處理方式。",
+    color:"#22C55E",
+    status:"soon"
+  },
+  {
+    emoji:"🏃",
+    title:"熱身與收操",
+    desc:"上場前怎麼熱身、運動後怎麼收操，預防傷害從這裡開始。",
+    color:"#3B82F6",
+    status:"soon"
+  },
+  {
+    emoji:"🩺",
+    title:"何時該回場？",
+    desc:"傷好了沒？什麼時候能安全回到球場？認識循序漸進的回場原則。",
+    color:"#8B5CF6",
+    status:"soon"
+  }
+];
+
+function renderTopics(){
+  const grid = document.getElementById('topic-grid');
+  const liveCount = TOPICS.filter(t=>t.status==='live').length;
+  document.getElementById('topic-count').textContent = `${liveCount} 篇上線 · ${TOPICS.length-liveCount} 篇準備中`;
+
+  grid.innerHTML = TOPICS.map(t=>{
+    const live = t.status==='live';
+    const inner = `
+      <div class="card-glow" style="background:${t.color}"></div>
+      <div class="card-emoji">${t.emoji}</div>
+      <h3>${t.title}</h3>
+      <p>${t.desc}</p>
+      <div class="card-foot">
+        ${live?'<span class="tag-live">✅ 已上線</span>':'<span class="tag-soon">🔧 準備中</span>'}
+        ${live?'<span class="card-arrow">→</span>':''}
+      </div>`;
+    return live
+      ? `<a class="card live" href="${t.url}">${inner}</a>`
+      : `<div class="card soon">${inner}</div>`;
+  }).join('');
+}
+
+renderTopics();
+</script>
+</body>
+</html>
